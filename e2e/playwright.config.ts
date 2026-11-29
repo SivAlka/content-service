@@ -23,14 +23,14 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npm run dev -w server',
+      command: 'pnpm --filter server dev',
       cwd: '..',
       url: `http://localhost:${API_PORT}/api/health`,
       env: { PORT: String(API_PORT), SCHEDULER_INTERVAL_MS: '1000' },
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: 'npm run dev -w web',
+      command: 'pnpm --filter web dev',
       cwd: '..',
       url: `http://localhost:${WEB_PORT}`,
       env: { WEB_PORT: String(WEB_PORT), VITE_API_TARGET: `http://localhost:${API_PORT}` },

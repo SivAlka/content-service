@@ -17,16 +17,16 @@ content-service/
 ## Prerequisites
 
 - Node.js **20+** (22 recommended — see `.nvmrc`; `nvm use` if you have nvm)
-- npm 10+
+- pnpm 9+ (`corepack enable` picks the version pinned in `package.json`)
 
 ## Quick start
 
 ```bash
 git clone https://github.com/SivAlka/content-service.git
 cd content-service
-npm install          # installs both workspaces
+pnpm install         # installs all workspaces
 
-npm run dev          # API on :3001 + UI on :5173 (hot reload for both)
+pnpm dev          # API on :3001 + UI on :5173 (hot reload for both)
 ```
 
 Open **http://localhost:5173**. The API is at http://localhost:3001/api (the Vite dev server proxies `/api`).
@@ -36,21 +36,21 @@ The server seeds ~32 sample articles on every start. State is in memory and rese
 ### Single-process / production-style
 
 ```bash
-npm run build        # type-checks and builds web/dist and server/dist
-npm start            # serves API + built UI together on http://localhost:3001
+pnpm build        # type-checks and builds web/dist and server/dist
+pnpm start            # serves API + built UI together on http://localhost:3001
 ```
 
 ### Useful commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | API (tsx watch) and UI (Vite) together |
-| `npm test` | Runs server and web unit tests |
-| `npm run test:e2e` | Playwright suite (starts its own API on :3101 and UI on :5273) |
-| `npm run test:e2e:ui` | Same, in Playwright's interactive UI mode |
-| `npm run typecheck` | `tsc` for the server, `vue-tsc` for the web app |
-| `npm run build` | Production build of both |
-| `npm run dev -w server` / `npm run dev -w web` | Run only one side |
+| `pnpm dev` | API (tsx watch) and UI (Vite) together |
+| `pnpm test` | Runs server and web unit tests |
+| `pnpm test:e2e` | Playwright suite (starts its own API on :3101 and UI on :5273) |
+| `pnpm test:e2e:ui` | Same, in Playwright's interactive UI mode |
+| `pnpm typecheck` | `tsc` for the server, `vue-tsc` for the web app |
+| `pnpm build` | Production build of both |
+| `pnpm --filter server dev` / `pnpm --filter web dev` | Run only one side |
 
 ### Configuration (all optional)
 
@@ -64,14 +64,14 @@ npm start            # serves API + built UI together on http://localhost:3001
 ## Test automation (Playwright)
 
 ```bash
-npm install
-npm run install:browsers -w e2e   # one-time: downloads Chromium
-npm run test:e2e                  # runs the api + ui projects headless
-npm run test:e2e:ui               # interactive mode (time-travel, locator picker)
+pnpm install
+pnpm --filter e2e install:browsers   # one-time: downloads Chromium
+pnpm test:e2e                  # runs the api + ui projects headless
+pnpm test:e2e:ui               # interactive mode (time-travel, locator picker)
 npx playwright show-report e2e/playwright-report
 ```
 
-- `e2e/playwright.config.ts` boots the API and UI itself on separate ports (3101 / 5273), so it never collides with `npm run dev`.
+- `e2e/playwright.config.ts` boots the API and UI itself on separate ports (3101 / 5273), so it never collides with `pnpm dev`.
   The scheduler polls every 1 s there, so scheduled articles publish almost immediately.
 - All interactive elements carry a `data-testid`; prefer those (or roles/labels) over CSS selectors.
 - **Test data**: `POST /api/test/reset` with `{ "seed": false }` (empty) or `{ "seed": true }` (~32 sample articles).
