@@ -16,17 +16,19 @@ content-service/
 
 ## Setup from scratch
 
-These steps assume a clean machine with nothing installed. Skip any step you have already done.
-Commands are run in a terminal (Terminal on macOS, PowerShell on Windows, any shell on Linux).
+Start here. Follow the steps **in order**. Each step says how to tell it worked before you move on.
+Assume a clean machine: skip any step you have already done. Run commands in a terminal
+(Terminal on macOS, PowerShell on Windows, any shell on Linux). If something fails, see
+[Troubleshooting](#troubleshooting) at the bottom.
 
-### 1. Install Git
+### Step 1 – Git
 
-Check first: `git --version`. If it is missing, install it from https://git-scm.com/downloads
+**Check:** `git --version` prints a version. If it is missing, install it from https://git-scm.com/downloads
 (macOS: running `git` offers to install the command-line tools; Linux: `sudo apt install git` or your distro's equivalent).
 
-### 2. Install Node.js 22
+### Step 2 – Node.js
 
-Check first: `node -v`. You need **v20 or newer** (22 recommended, see `.nvmrc`).
+**Check:** `node -v` prints **v20 or newer** (22 recommended, see `.nvmrc`).
 Download the LTS installer from https://nodejs.org and run it, then **open a new terminal** and check again:
 
 ```bash
@@ -35,16 +37,16 @@ node -v      # v22.x.x (anything 20+ works)
 
 (If you already use [nvm](https://github.com/nvm-sh/nvm), `nvm install 22 && nvm use 22` works as well.)
 
-### 3. Get the code
+### Step 3 – Clone the repository
 
 ```bash
 git clone https://github.com/SivAlka/content-service.git
 cd content-service
 ```
 
-All remaining commands are run from this `content-service` folder.
+**Check:** `ls` (macOS/Linux) or `dir` (Windows) shows `package.json`. All remaining commands are run from this `content-service` folder.
 
-### 4. Enable pnpm
+### Step 4 – pnpm
 
 This project uses **pnpm** (not npm or yarn). Node ships with Corepack, which installs the exact pnpm version the
 project pins in `package.json`, so there is nothing to download by hand:
@@ -58,21 +60,23 @@ If `corepack enable` says permission denied, re-run it as administrator (`sudo c
 administrator PowerShell on Windows). If `corepack` is not found (Node 25+ no longer bundles it), use
 `npm install -g pnpm@9` instead.
 
-### 5. Install dependencies
+### Step 5 – Install dependencies
 
 ```bash
 pnpm install
 ```
 
-This installs all three workspaces (`server`, `web`, `e2e`). It takes a minute or so the first time.
+This installs all three workspaces (`server`, `web`, `e2e`) and takes a minute or so. **Check:** it ends without errors.
 
-### 6. Install the Playwright browser (one time)
+### Step 6 – Playwright browser (one time)
 
 ```bash
 pnpm --filter e2e install:browsers
 ```
 
-### 7. Check that everything works
+**Check:** it finishes without errors (it downloads Chromium).
+
+### Step 7 – Run the tests
 
 ```bash
 pnpm test:e2e
@@ -80,7 +84,7 @@ pnpm test:e2e
 
 Playwright starts its own copy of the app and runs the reference tests. You should see **2 passed**.
 
-### 8. Run the app
+### Step 8 – Run the app
 
 ```bash
 pnpm dev     # API on :3001 + UI on :5173 (hot reload for both)
@@ -91,24 +95,14 @@ Press `Ctrl+C` in the terminal to stop it. Stop it before running the e2e tests 
 
 The server seeds ~32 sample articles on every start. State is in memory and resets on restart.
 
-### Setup troubleshooting
-
-| Symptom | Fix |
-| --- | --- |
-| `pnpm: command not found` | Run step 4 (`corepack enable`), then open a new terminal. |
-| `node -v` shows a version below 20 | Install Node 22 (step 2) and open a new terminal. |
-| Playwright says the browser is not installed | Run step 6. |
-| `EADDRINUSE` / port already in use | Stop the other process, or set `PORT=3002` and `VITE_API_TARGET=http://localhost:3002`. |
-| Install errors about the registry or network | You need access to the npm registry (https://registry.npmjs.org). Check any VPN/proxy settings. |
-
-### Single-process / production-style
+## Other ways to run
 
 ```bash
 pnpm build        # type-checks and builds web/dist and server/dist
 pnpm start            # serves API + built UI together on http://localhost:3001
 ```
 
-### Useful commands
+## Commands
 
 | Command | What it does |
 | --- | --- |
@@ -120,7 +114,7 @@ pnpm start            # serves API + built UI together on http://localhost:3001
 | `pnpm build` | Production build of both |
 | `pnpm --filter server dev` / `pnpm --filter web dev` | Run only one side |
 
-### Configuration (all optional)
+## Configuration (optional)
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -131,12 +125,12 @@ pnpm start            # serves API + built UI together on http://localhost:3001
 
 ## Test automation (Playwright)
 
+Setup is covered in Steps 6–7 above. Once done:
+
 ```bash
-pnpm install
-pnpm --filter e2e install:browsers   # one-time: downloads Chromium
-pnpm test:e2e                  # runs the api + ui projects headless
-pnpm test:e2e:ui               # interactive mode (time-travel, locator picker)
-npx playwright show-report e2e/playwright-report
+pnpm test:e2e                                    # runs the api + ui projects headless
+pnpm test:e2e:ui                                 # interactive mode (time-travel, locator picker)
+pnpm --filter e2e exec playwright show-report    # open the last HTML report
 ```
 
 - `e2e/playwright.config.ts` boots the API and UI itself on separate ports (3101 / 5273), so it never collides with `pnpm dev`.
@@ -207,6 +201,18 @@ curl -s -X PATCH localhost:3001/api/articles/<id> -H 'content-type: application/
 | Composables / components | `web/src/composables/`, `web/src/components/` |
 
 ## Troubleshooting
+
+### Setup problems
+
+| Symptom | Fix |
+| --- | --- |
+| `pnpm: command not found` | Run step 4 (`corepack enable`), then open a new terminal. |
+| `node -v` shows a version below 20 | Install Node 22 (step 2) and open a new terminal. |
+| Playwright says the browser is not installed | Run step 6. |
+| `EADDRINUSE` / port already in use | Stop the other process, or set `PORT=3002` and `VITE_API_TARGET=http://localhost:3002`. |
+| Install errors about the registry or network | You need access to the npm registry (https://registry.npmjs.org). Check any VPN/proxy settings. |
+
+### Running problems
 
 - **Port in use**: set `PORT=3002` and `VITE_API_TARGET=http://localhost:3002`.
 - **Blank list / network errors in the UI**: make sure the API is running (`curl localhost:3001/api/health`).
