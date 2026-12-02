@@ -14,24 +14,92 @@ content-service/
 └── e2e/      Playwright UI + API automation suite (page objects, fixtures, reference tests)
 ```
 
-## Prerequisites
+## Setup from scratch
 
-- Node.js **20+** (22 recommended — see `.nvmrc`; `nvm use` if you have nvm)
-- pnpm 9+ (`corepack enable` picks the version pinned in `package.json`)
+These steps assume a clean machine with nothing installed. Skip any step you have already done.
+Commands are run in a terminal (Terminal on macOS, PowerShell on Windows, any shell on Linux).
 
-## Quick start
+### 1. Install Git
+
+Check first: `git --version`. If it is missing, install it from https://git-scm.com/downloads
+(macOS: running `git` offers to install the command-line tools; Linux: `sudo apt install git` or your distro's equivalent).
+
+### 2. Install Node.js 22
+
+Check first: `node -v`. You need **v20 or newer** (22 recommended, see `.nvmrc`).
+Download the LTS installer from https://nodejs.org and run it, then **open a new terminal** and check again:
+
+```bash
+node -v      # v22.x.x (anything 20+ works)
+```
+
+(If you already use [nvm](https://github.com/nvm-sh/nvm), `nvm install 22 && nvm use 22` works as well.)
+
+### 3. Get the code
 
 ```bash
 git clone https://github.com/SivAlka/content-service.git
 cd content-service
-pnpm install         # installs all workspaces
+```
 
-pnpm dev          # API on :3001 + UI on :5173 (hot reload for both)
+All remaining commands are run from this `content-service` folder.
+
+### 4. Enable pnpm
+
+This project uses **pnpm** (not npm or yarn). Node ships with Corepack, which installs the exact pnpm version the
+project pins in `package.json`, so there is nothing to download by hand:
+
+```bash
+corepack enable
+pnpm -v      # 9.9.0 (the first run may ask to download pnpm: answer yes)
+```
+
+If `corepack enable` says permission denied, re-run it as administrator (`sudo corepack enable` on macOS/Linux, or an
+administrator PowerShell on Windows). If `corepack` is not found (Node 25+ no longer bundles it), use
+`npm install -g pnpm@9` instead.
+
+### 5. Install dependencies
+
+```bash
+pnpm install
+```
+
+This installs all three workspaces (`server`, `web`, `e2e`). It takes a minute or so the first time.
+
+### 6. Install the Playwright browser (one time)
+
+```bash
+pnpm --filter e2e install:browsers
+```
+
+### 7. Check that everything works
+
+```bash
+pnpm test:e2e
+```
+
+Playwright starts its own copy of the app and runs the reference tests. You should see **2 passed**.
+
+### 8. Run the app
+
+```bash
+pnpm dev     # API on :3001 + UI on :5173 (hot reload for both)
 ```
 
 Open **http://localhost:5173**. The API is at http://localhost:3001/api (the Vite dev server proxies `/api`).
+Press `Ctrl+C` in the terminal to stop it. Stop it before running the e2e tests if you hit port errors.
 
 The server seeds ~32 sample articles on every start. State is in memory and resets on restart.
+
+### Setup troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `pnpm: command not found` | Run step 4 (`corepack enable`), then open a new terminal. |
+| `node -v` shows a version below 20 | Install Node 22 (step 2) and open a new terminal. |
+| Playwright says the browser is not installed | Run step 6. |
+| `EADDRINUSE` / port already in use | Stop the other process, or set `PORT=3002` and `VITE_API_TARGET=http://localhost:3002`. |
+| Install errors about the registry or network | You need access to the npm registry (https://registry.npmjs.org). Check any VPN/proxy settings. |
 
 ### Single-process / production-style
 
